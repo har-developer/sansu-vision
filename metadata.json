@@ -1,0 +1,6 @@
+{
+  "name": "立体ビューア",
+  "description": "幅・高さ・奥行きや直径などの長さを指定して、直方体・円柱・三角柱・円錐・球を3Dで表示し、回転や拡大縮小ができるシンプルなビューアです。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
