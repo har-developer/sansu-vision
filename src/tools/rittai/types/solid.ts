@@ -8,6 +8,8 @@ export type ViewMode = 'solid' | 'frame' | 'faces';
 
 export type Language = 'ja' | 'en' | 'zh';
 
+export type JaScriptMode = 'hiragana' | 'kanji';
+
 export type EdgeThickness = 'thin' | 'normal' | 'thick';
 
 export type VertexSize = 'small' | 'normal' | 'large';
@@ -15,6 +17,7 @@ export type VertexSize = 'small' | 'normal' | 'large';
 export interface AppSettings {
   darkMode: boolean;
   language: Language;
+  jaScriptMode: JaScriptMode;
   showDimensionLines: boolean;
   showFloor: boolean;
   showShadow: boolean;
@@ -28,6 +31,7 @@ export interface AppSettings {
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   darkMode: false,
   language: 'ja',
+  jaScriptMode: 'hiragana',
   showDimensionLines: true,
   showFloor: true,
   showShadow: true,
@@ -84,10 +88,10 @@ export const SOLID_SPECS: SolidSpec[] = [
   { type: 'sphere', label: 'きゅう', hasEdges: true, hasVertices: false },
 ];
 
-export const DEFAULT_FACE_HEX = '#f6f8fb';
-export const DEFAULT_EDGE_HEX = '#ff4757';
-export const DEFAULT_VERTEX_HEX = '#1e90ff';
-export const WHITE_PAINT_HEX = '#f8fafc';
+export const DEFAULT_FACE_HEX = '#ffffff';
+export const DEFAULT_EDGE_HEX = '#ff1e38';
+export const DEFAULT_VERTEX_HEX = '#0077ff';
+export const WHITE_PAINT_HEX = '#ffffff';
 
 export const PAINT_TARGETS: { id: PaintTarget; label: string }[] = [
   { id: 'face', label: 'めん' },
@@ -96,13 +100,13 @@ export const PAINT_TARGETS: { id: PaintTarget; label: string }[] = [
 ];
 
 export const PAINT_COLORS: PaintColorOption[] = [
-  { id: 'red', label: 'あか', hex: '#ff4757', borderHex: '#cf2738' },
-  { id: 'orange', label: 'オレンジ', hex: '#ff8c1a', borderHex: '#cc6600' },
-  { id: 'yellow', label: 'きいろ', hex: '#ffd91a', borderHex: '#c9a500' },
-  { id: 'green', label: 'みどり', hex: '#22c55e', borderHex: '#159444' },
-  { id: 'blue', label: 'あお', hex: '#1e90ff', borderHex: '#0b66c3' },
-  { id: 'purple', label: 'むらさき', hex: '#8b5cf6', borderHex: '#6334c9' },
-  { id: 'pink', label: 'ピンク', hex: '#ff5ca8', borderHex: '#cf2e7a' },
+  { id: 'red', label: 'あか', hex: '#ff1e38', borderHex: '#c70d25' },
+  { id: 'orange', label: 'オレンジ', hex: '#ff7a00', borderHex: '#cc5c00' },
+  { id: 'yellow', label: 'きいろ', hex: '#ffd600', borderHex: '#c7a400' },
+  { id: 'green', label: 'みどり', hex: '#00c853', borderHex: '#00943c' },
+  { id: 'blue', label: 'あお', hex: '#0077ff', borderHex: '#0052b8' },
+  { id: 'purple', label: 'むらさき', hex: '#7c3aed', borderHex: '#561ec2' },
+  { id: 'pink', label: 'ピンク', hex: '#ff2e93', borderHex: '#c4146a' },
   { id: 'white', label: 'しろ', hex: WHITE_PAINT_HEX, borderHex: '#cbd5e1' },
 ];
 

@@ -25,9 +25,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
     size / 2,
     size * 0.48,
   );
-  grad.addColorStop(0, 'rgba(24, 52, 102, 0.30)');
-  grad.addColorStop(0.55, 'rgba(24, 52, 102, 0.11)');
-  grad.addColorStop(1, 'rgba(24, 52, 102, 0.0)');
+  grad.addColorStop(0, 'rgba(15, 23, 42, 0.34)');
+  grad.addColorStop(0.55, 'rgba(15, 23, 42, 0.12)');
+  grad.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -155,9 +155,9 @@ function createFloorGridTexture(
 
   // Minor subdivision lines (4x4 per tile)
   ctx.strokeStyle = dark
-    ? 'rgba(56, 189, 248, 0.24)'
-    : 'rgba(245, 158, 11, 0.28)';
-  ctx.lineWidth = 1.25;
+    ? 'rgba(148, 184, 232, 0.14)'
+    : 'rgba(100, 116, 139, 0.14)';
+  ctx.lineWidth = 1;
   const sub = size / 4;
   for (let i = 1; i < 4; i++) {
     const p = Math.round(i * sub) + 0.5;
@@ -174,16 +174,16 @@ function createFloorGridTexture(
 
   // Major border line
   ctx.strokeStyle = dark
-    ? 'rgba(129, 140, 248, 0.45)'
-    : 'rgba(234, 88, 12, 0.42)';
-  ctx.lineWidth = 2.5;
+    ? 'rgba(148, 184, 232, 0.28)'
+    : 'rgba(71, 85, 105, 0.24)';
+  ctx.lineWidth = 2;
   ctx.strokeRect(0, 0, size, size);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(14, 14);
+  texture.repeat.set(96, 96);
   texture.anisotropy = maxAnisotropy;
   return texture;
 }

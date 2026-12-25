@@ -199,7 +199,7 @@ export function ControlDock({
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[min(780px,92vw)] w-full pointer-events-none"
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[min(890px,95vw)] w-full pointer-events-none"
       role="region"
       aria-label={t.controlsRegion}
     >
@@ -219,8 +219,8 @@ export function ControlDock({
         onClick={onToggleCollapse}
         className={`pop-press pointer-events-auto mb-1.5 inline-flex items-center gap-1 px-4 py-1.5 rounded-full border-2 border-b-[3px] shadow-sm text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${
           darkMode
-            ? 'bg-[#312570] border-[#818cf8] text-cyan-200 hover:bg-[#3c2d85]'
-            : 'bg-[#0ea5e9] border-[#0369a1] text-white hover:bg-[#0284c7]'
+            ? 'bg-[#1f2c3d] border-slate-600 text-sky-300 hover:bg-[#27384d]'
+            : 'bg-white border-sky-200 text-sky-700 hover:bg-sky-50'
         }`}
         aria-expanded={!collapsed}
       >
@@ -240,8 +240,8 @@ export function ControlDock({
       <div
         className={`pointer-events-auto w-full rounded-3xl border-2 overflow-hidden transition-[transform,opacity] duration-200 ease-out origin-bottom ${
           darkMode
-            ? 'bg-[#241c52]/95 border-[#818cf8]/80 shadow-[0_10px_28px_rgba(0,0,0,0.38)]'
-            : 'bg-white/95 border-[#38bdf8] shadow-[0_10px_28px_rgba(2,132,199,0.20)]'
+            ? 'bg-[#1d2a3b]/95 border-slate-600/80 shadow-[0_10px_28px_rgba(0,0,0,0.32)]'
+            : 'bg-[#f5f8fc]/95 border-slate-300/80 shadow-[0_10px_28px_rgba(36,52,71,0.10)]'
         } ${
           collapsed
             ? 'opacity-0 translate-y-4 pointer-events-none h-0 border-0 shadow-none'
@@ -259,12 +259,12 @@ export function ControlDock({
                     key={spec.type}
                     type="button"
                     onClick={() => onChangeSolidType(spec.type)}
-                    className={`pop-press inline-flex items-center px-3.5 py-2 text-xs sm:text-sm font-extrabold rounded-2xl border-b-[3px] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                    className={`pop-press inline-flex items-center px-3 py-2 text-xs sm:text-sm font-extrabold rounded-2xl border-b-[3px] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
                       selected
-                        ? 'bg-[#2563eb] border-[#1e40af] text-white'
+                        ? 'bg-[#3b6fd4] border-[#274e9c] text-white'
                         : darkMode
-                          ? 'bg-[#332770] border-[#1d1545] text-indigo-100 hover:bg-[#41328a]'
-                          : 'bg-[#e0f2fe] border-[#7dd3fc] text-[#0369a1] hover:bg-[#bae6fd]'
+                          ? 'bg-[#2a3b52] border-[#192433] text-slate-200 hover:bg-[#334864]'
+                          : 'bg-slate-100 border-slate-300/80 text-slate-700 hover:bg-slate-200/70'
                     }`}
                   >
                     <span>{t.solidNames[spec.type]}</span>
@@ -276,8 +276,8 @@ export function ControlDock({
             <div
               className={`inline-flex items-center rounded-2xl border-2 p-0.5 shrink-0 ${
                 darkMode
-                  ? 'bg-[#1b1440] border-[#6366f1]/70'
-                  : 'bg-[#fff3bf] border-[#ffd43b]'
+                  ? 'bg-[#16202e] border-slate-600/80'
+                  : 'bg-sky-50 border-sky-100'
               }`}
             >
               {(['mm', 'cm', 'm'] as UnitType[]).map((u) => (
@@ -285,14 +285,14 @@ export function ControlDock({
                   key={u}
                   type="button"
                   onClick={() => onChangeUnit(u)}
-                  className={`px-2.5 py-1 text-xs font-extrabold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     unit === u
                       ? darkMode
-                        ? 'bg-[#facc15] text-[#2e2000] shadow-xs'
-                        : 'bg-[#ff922b] text-white shadow-xs'
+                        ? 'bg-[#2d4059] text-sky-200 shadow-xs'
+                        : 'bg-white text-sky-700 shadow-xs'
                       : darkMode
-                        ? 'text-indigo-200 hover:text-white'
-                        : 'text-[#8c5200] hover:text-[#5c3600]'
+                        ? 'text-slate-400 hover:text-slate-100'
+                        : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {u}
@@ -413,10 +413,10 @@ export function ControlDock({
           <div
             className={`flex items-center justify-between gap-3 pt-2.5 border-t-2 border-dashed flex-wrap transition-opacity duration-200 ${
               orientMode
-                ? 'border-amber-400/70 opacity-60'
+                ? 'border-amber-400/50 opacity-60'
                 : darkMode
-                  ? 'border-[#6366f1]/60 opacity-100'
-                  : 'border-[#7dd3fc] opacity-100'
+                  ? 'border-slate-600/80 opacity-100'
+                  : 'border-sky-100 opacity-100'
             }`}
           >
             <div className="flex items-center gap-3 flex-wrap">
@@ -424,8 +424,8 @@ export function ControlDock({
               <div
                 className={`inline-flex items-center rounded-2xl border-2 p-0.5 shrink-0 ${
                   darkMode
-                    ? 'bg-[#1b1440] border-[#6366f1]/70'
-                    : 'bg-[#d3f9d8] border-[#51cf66]'
+                    ? 'bg-[#16202e] border-slate-600/80'
+                    : 'bg-sky-50 border-sky-100'
                 }`}
                 role="radiogroup"
                 aria-label={t.paintTargetAria}
@@ -444,10 +444,10 @@ export function ControlDock({
                       onClick={() => onChangePaintTarget(targetItem.id)}
                       className={`px-3 py-1 text-xs font-extrabold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-35 disabled:pointer-events-none ${
                         active
-                          ? 'bg-[#12b886] text-white shadow-xs'
+                          ? 'bg-[#2f9e66] text-white shadow-xs'
                           : darkMode
-                            ? 'text-indigo-200 hover:text-white'
-                            : 'text-[#087f5b] hover:text-[#044d37]'
+                            ? 'text-slate-300 hover:text-white'
+                            : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       {t.paintTargets[targetItem.id]}
@@ -533,8 +533,8 @@ export function ControlDock({
                 onClick={onPaintAll}
                 className={`pop-press inline-flex items-center px-3 py-1.5 text-xs font-extrabold rounded-xl border-b-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${
                   darkMode
-                    ? 'bg-[#0ea5e9] border-[#0369a1] text-white hover:bg-[#0284c7]'
-                    : 'bg-[#74c0fc] border-[#1c7ed6] text-[#0b3954] hover:bg-[#4dabf7]'
+                    ? 'bg-sky-900/70 border-sky-950 text-sky-200 hover:bg-sky-800/80'
+                    : 'bg-sky-100 border-sky-300 text-sky-800 hover:bg-sky-200'
                 }`}
               >
                 {t.paintAll}
@@ -546,8 +546,8 @@ export function ControlDock({
                 disabled={!hasAnyPainted}
                 className={`pop-press inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold rounded-xl border-b-2 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap shrink-0 cursor-pointer ${
                   darkMode
-                    ? 'bg-[#4c2459] border-[#2d1236] text-pink-200 hover:bg-[#5e2d6e]'
-                    : 'bg-[#ffe3ec] border-[#f783ac] text-[#a61e4d] hover:bg-[#fcc2d7]'
+                    ? 'bg-slate-700 border-slate-800 text-slate-200 hover:bg-slate-600'
+                    : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 <RotateCcw className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />

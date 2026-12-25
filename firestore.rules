@@ -1,0 +1,276 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidDimNumber(val) {
+      return val is number && val >= 0.1 && val <= 10000;
+    }
+
+    // ---- UserProfile Validation Blueprint ----
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.displayName, 0, 120)
+        && isBoundedString(data.email, 0, 254)
+        && isBoundedString(data.photoURL, 0, 512)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- RittaiToolData Validation Blueprints ----
+    function isValidFaceColors(m) {
+      return m is map
+        && m.size() <= 6
+        && m.keys().hasOnly(['0', '1', '2', '3', '4', '5'])
+        && (!('0' in m) || isHexColor(m['0']))
+        && (!('1' in m) || isHexColor(m['1']))
+        && (!('2' in m) || isHexColor(m['2']))
+        && (!('3' in m) || isHexColor(m['3']))
+        && (!('4' in m) || isHexColor(m['4']))
+        && (!('5' in m) || isHexColor(m['5']));
+    }
+
+    function isValidEdgeColors(m) {
+      return m is map
+        && m.size() <= 12
+        && m.keys().hasOnly(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'])
+        && (!('0' in m) || isHexColor(m['0']))
+        && (!('1' in m) || isHexColor(m['1']))
+        && (!('2' in m) || isHexColor(m['2']))
+        && (!('3' in m) || isHexColor(m['3']))
+        && (!('4' in m) || isHexColor(m['4']))
+        && (!('5' in m) || isHexColor(m['5']))
+        && (!('6' in m) || isHexColor(m['6']))
+        && (!('7' in m) || isHexColor(m['7']))
+        && (!('8' in m) || isHexColor(m['8']))
+        && (!('9' in m) || isHexColor(m['9']))
+        && (!('10' in m) || isHexColor(m['10']))
+        && (!('11' in m) || isHexColor(m['11']));
+    }
+
+    function isValidVertexColors(m) {
+      return m is map
+        && m.size() <= 8
+        && m.keys().hasOnly(['0', '1', '2', '3', '4', '5', '6', '7'])
+        && (!('0' in m) || isHexColor(m['0']))
+        && (!('1' in m) || isHexColor(m['1']))
+        && (!('2' in m) || isHexColor(m['2']))
+        && (!('3' in m) || isHexColor(m['3']))
+        && (!('4' in m) || isHexColor(m['4']))
+        && (!('5' in m) || isHexColor(m['5']))
+        && (!('6' in m) || isHexColor(m['6']))
+        && (!('7' in m) || isHexColor(m['7']));
+    }
+
+    function isValidSolidColorState(s) {
+      return s is map
+        && s.keys().hasAll(['faces', 'edges', 'vertices'])
+        && s.keys().hasOnly(['faces', 'edges', 'vertices'])
+        && isValidFaceColors(s.faces)
+        && isValidEdgeColors(s.edges)
+        && isValidVertexColors(s.vertices);
+    }
+
+    function isValidAllColors(c) {
+      return c is map
+        && c.keys().hasAll(['box', 'cylinder', 'prism', 'cone', 'sphere'])
+        && c.keys().hasOnly(['box', 'cylinder', 'prism', 'cone', 'sphere'])
+        && isValidSolidColorState(c.box)
+        && isValidSolidColorState(c.cylinder)
+        && isValidSolidColorState(c.prism)
+        && isValidSolidColorState(c.cone)
+        && isValidSolidColorState(c.sphere);
+    }
+
+    function isValidPaletteEntry(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'label', 'hex', 'borderHex'])
+        && item.keys().hasOnly(['id', 'label', 'hex', 'borderHex'])
+        && isValidId(item.id)
+        && isBoundedString(item.label, 1, 32)
+        && isHexColor(item.hex)
+        && isHexColor(item.borderHex);
+    }
+
+    function isValidCustomPalette(list) {
+      return list is list
+        && list.size() == 8
+        && isValidPaletteEntry(list[0])
+        && isValidPaletteEntry(list[1])
+        && isValidPaletteEntry(list[2])
+        && isValidPaletteEntry(list[3])
+        && isValidPaletteEntry(list[4])
+        && isValidPaletteEntry(list[5])
+        && isValidPaletteEntry(list[6])
+        && isValidPaletteEntry(list[7]);
+    }
+
+    function isValidDims(d) {
+      return d is map
+        && d.keys().hasAll(['width', 'height', 'depth', 'diameter'])
+        && d.keys().hasOnly(['width', 'height', 'depth', 'diameter'])
+        && isValidDimNumber(d.width)
+        && isValidDimNumber(d.height)
+        && isValidDimNumber(d.depth)
+        && isValidDimNumber(d.diameter);
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && s.keys().hasAll([
+          'darkMode',
+          'language',
+          'jaScriptMode',
+          'showDimensionLines',
+          'showFloor',
+          'showShadow',
+          'allowMetrics',
+          'allowResize',
+          'allowCustomColor',
+          'edgeThickness',
+          'vertexSize'
+        ])
+        && s.keys().hasOnly([
+          'darkMode',
+          'language',
+          'jaScriptMode',
+          'showDimensionLines',
+          'showFloor',
+          'showShadow',
+          'allowMetrics',
+          'allowResize',
+          'allowCustomColor',
+          'edgeThickness',
+          'vertexSize'
+        ])
+        && s.darkMode is bool
+        && s.language in ['ja', 'en', 'zh']
+        && s.jaScriptMode in ['hiragana', 'kanji']
+        && s.showDimensionLines is bool
+        && s.showFloor is bool
+        && s.showShadow is bool
+        && s.allowMetrics is bool
+        && s.allowResize is bool
+        && s.allowCustomColor is bool
+        && s.edgeThickness in ['thin', 'normal', 'thick']
+        && s.vertexSize in ['small', 'normal', 'large'];
+    }
+
+    function isValidRittaiToolData(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'solidType',
+          'unit',
+          'dims',
+          'allColors',
+          'customPalette',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'solidType',
+          'unit',
+          'dims',
+          'allColors',
+          'customPalette',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.solidType in ['box', 'cylinder', 'prism', 'cone', 'sphere']
+        && data.unit in ['mm', 'cm', 'm']
+        && isValidDims(data.dims)
+        && isValidAllColors(data.allColors)
+        && isValidCustomPalette(data.customPalette)
+        && isValidSettings(data.settings)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Private User Profile (PII isolated to owner only) ----
+    match /users/{userId}/profile/info {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // ---- Rittai 3D Tool Auto-Saved Data (owner only) ----
+    match /users/{userId}/toolData/rittai {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidRittaiToolData(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidRittaiToolData(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'solidType',
+          'unit',
+          'dims',
+          'allColors',
+          'customPalette',
+          'settings',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

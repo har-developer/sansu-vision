@@ -1,4 +1,12 @@
-import { EdgeThickness, Language, PaintTarget, SolidType, VertexSize, ViewMode } from '../types/solid';
+import {
+  EdgeThickness,
+  JaScriptMode,
+  Language,
+  PaintTarget,
+  SolidType,
+  VertexSize,
+  ViewMode,
+} from '../types/solid';
 
 export interface AppStrings {
   title: string;
@@ -80,6 +88,9 @@ export interface AppStrings {
     easyTitle: string;
     darkMode: string;
     language: string;
+    jaScriptLabel: string;
+    jaScriptHiragana: string;
+    jaScriptKanji: string;
     showDimensions: string;
     showFloor: string;
     showShadow: string;
@@ -118,6 +129,11 @@ export const LANGUAGE_OPTIONS: { id: Language; label: string }[] = [
   { id: 'ja', label: 'にほんご' },
   { id: 'en', label: 'English' },
   { id: 'zh', label: '中文' },
+];
+
+export const JA_SCRIPT_OPTIONS: { id: JaScriptMode; label: string }[] = [
+  { id: 'hiragana', label: 'ひらがな' },
+  { id: 'kanji', label: '漢字' },
 ];
 
 export const TRANSLATIONS: Record<Language, AppStrings> = {
@@ -190,9 +206,9 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
     exit: {
       button: 'おわる',
       title: 'ほぞんしませんか？',
-      body: 'ほぞんせずに おわると、ぬった いろや おおきさが きえてしまうよ。',
+      body: 'ほぞんせずに ホームへ もどると、ぬった いろや おおきさが きえてしまうよ。',
       save: 'ほぞんする',
-      close: 'とじる',
+      close: 'ホームにもどる',
       cancel: 'やめる',
     },
     solidData: {
@@ -224,6 +240,9 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
       easyTitle: 'かんたんな せってい',
       darkMode: 'ダークモード',
       language: 'げんご',
+      jaScriptLabel: 'ひょうじのもじ',
+      jaScriptHiragana: 'ひらがな',
+      jaScriptKanji: '漢字',
       showDimensions: 'ながさの せん',
       showFloor: 'ゆかの グリッド',
       showShadow: 'かげ',
@@ -334,10 +353,10 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
     },
     exit: {
       button: 'Exit',
-      title: 'Save before closing?',
-      body: 'Your colors and size will be lost if you close without saving.',
+      title: 'Save before going home?',
+      body: 'Your colors and size will be lost if you return Home without saving.',
       save: 'Save',
-      close: 'Close',
+      close: 'Back to Home',
       cancel: 'Cancel',
     },
     solidData: {
@@ -369,6 +388,9 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
       easyTitle: 'Simple Settings',
       darkMode: 'Dark mode',
       language: 'Language',
+      jaScriptLabel: 'Japanese script',
+      jaScriptHiragana: 'Hiragana',
+      jaScriptKanji: 'Kanji',
       showDimensions: 'Measure lines',
       showFloor: 'Floor grid',
       showShadow: 'Shadow',
@@ -479,9 +501,9 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
     exit: {
       button: '结束',
       title: '要保存吗？',
-      body: '不保存直接关闭的话，涂好的颜色和大小会消失哦。',
+      body: '不保存直接返回首页的话，涂好的颜色和大小会消失哦。',
       save: '保存',
-      close: '关闭',
+      close: '返回首页',
       cancel: '取消',
     },
     solidData: {
@@ -513,6 +535,9 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
       easyTitle: '基础设置',
       darkMode: '深色模式',
       language: '语言',
+      jaScriptLabel: '日语文字',
+      jaScriptHiragana: '平假名',
+      jaScriptKanji: '汉字',
       showDimensions: '尺寸线',
       showFloor: '地面网格',
       showShadow: '阴影',
@@ -555,3 +580,129 @@ export const TRANSLATIONS: Record<Language, AppStrings> = {
     },
   },
 };
+
+export const JA_KANJI_TRANSLATIONS: AppStrings = {
+  title: '立体',
+  metricsButton: '体積・表面積',
+  volume: '体積',
+  surfaceArea: '表面積',
+  viewModeAria: '見え方',
+  viewModes: {
+    solid: '全部',
+    frame: '辺・頂点',
+    faces: '面だけ',
+  },
+  orientButton: '向きを変える',
+  orientHint: '下にしたい面を押してください',
+  backButton: '裏',
+  frontButton: '表',
+  zoomOut: '小さく',
+  zoomIn: '大きく',
+  resetView: '戻す',
+  rotatePadAria: 'カメラを動かす',
+  rotateLeft: '左へ回す',
+  rotateRight: '右へ回す',
+  rotateUp: '上から見る',
+  rotateDown: '下から見る',
+  settingsButton: '設定',
+  controlsRegion: '操作パネル',
+  showControls: '操作',
+  hideControls: '隠す',
+  solidNames: {
+    box: '直方体 / 立方体',
+    cylinder: '円柱',
+    prism: '三角柱',
+    cone: '円錐',
+    sphere: '球',
+  },
+  dimLabels: {
+    width: '幅',
+    base: '底辺',
+    height: '高さ',
+    depth: '奥行き',
+    diameter: '直径',
+  },
+  dimDecrease: (label) => `${label}を減らす`,
+  dimIncrease: (label) => `${label}を増やす`,
+  paintTargetAria: '色を付けるところ',
+  paintTargets: {
+    face: '面',
+    edge: '辺',
+    vertex: '頂点',
+  },
+  paintColorAria: '塗る色',
+  customColorTitle: '好きな色',
+  customColorConfirm: 'これにする',
+  paintAll: '全部塗る',
+  clear: '消す',
+  webglError: '3D表示ができませんでした。',
+  webglLost: '3D表示が一時的に止まりました。戻しています…',
+  defaultColorLabels: {
+    red: '赤',
+    orange: 'オレンジ',
+    yellow: '黄',
+    green: '緑',
+    blue: '青',
+    purple: '紫',
+    pink: 'ピンク',
+    white: '白',
+  },
+  exit: {
+    button: '終わる',
+    title: '保存しませんか？',
+    body: '保存せずにホームへ戻ると、塗った色や大きさが消えてしまいます。',
+    save: '保存する',
+    close: 'ホームに戻る',
+    cancel: 'やめる',
+  },
+  solidData: {
+    button: '立体データ',
+    save: '保存する',
+    load: '読み込む',
+    cancel: 'やめる',
+    close: '閉じる',
+    confirmSaveTitle: '保存しますか？',
+    confirmSaveBody: '現在の立体の色と大きさをファイルに保存します。',
+    confirmSaveFileLabel: 'ファイル名',
+    confirmSaveSizeLabel: '大きさ',
+    confirmSaveColorsLabel: '塗った箇所',
+    confirmSaveAction: '保存する',
+    confirmLoadTitle: '読み込みますか？',
+    confirmLoadBody: '選んだファイルの色と大きさに置き換えます。現在の色は消えることがあります。',
+    confirmLoadAction: 'ファイルを選ぶ',
+    errorTitle: '読み込みできません',
+    errorInvalidFormat: '記述の仕方が違う JSONファイルです。このアプリで保存したファイルを選んでください。',
+    errorInvalidJson: 'JSONとして読めないファイルです。別のファイルを選んでください。',
+    errorFileTooLarge: 'ファイルが大きすぎるため、読み込みできません。',
+    savedNotice: '保存しました！',
+    loadedNotice: '読み込みました！',
+    paintedCount: (count) => `${count}か所`,
+  },
+  settings: {
+    ...TRANSLATIONS.ja.settings,
+    title: '設定',
+    close: '閉じる',
+    easyTitle: 'かんたんな設定',
+    darkMode: 'ダークモード',
+    language: '言語',
+    jaScriptLabel: '表示の文字',
+    jaScriptHiragana: 'ひらがな',
+    jaScriptKanji: '漢字',
+    showDimensions: '長さの線',
+    showFloor: '床のグリッド',
+    showShadow: '影',
+    advancedEntry: '難しい設定',
+    advancedNotice: '保護者の方や、先生に設定してもらってね！',
+    backToEasy: '戻る',
+  },
+};
+
+export function getTranslations(
+  language: Language,
+  jaScriptMode: JaScriptMode,
+): AppStrings {
+  if (language === 'ja') {
+    return jaScriptMode === 'kanji' ? JA_KANJI_TRANSLATIONS : TRANSLATIONS.ja;
+  }
+  return TRANSLATIONS[language];
+}

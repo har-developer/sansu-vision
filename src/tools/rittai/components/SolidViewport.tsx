@@ -61,17 +61,17 @@ interface SolidViewportProps {
 }
 
 const DIM_BADGE_LIGHT: Record<DimensionAnchor['axis'], string> = {
-  x: 'bg-white/95 border-[#ff4d6d] text-[#d6244a]',
-  y: 'bg-white/95 border-[#16b877] text-[#0c8a58]',
-  z: 'bg-white/95 border-[#2d8cff] text-[#1764cc]',
-  d: 'bg-white/95 border-[#2d8cff] text-[#1764cc]',
+  x: 'bg-white/92 border-[#df8290] text-rose-700',
+  y: 'bg-white/92 border-[#62b895] text-emerald-700',
+  z: 'bg-white/92 border-[#6c97d6] text-blue-700',
+  d: 'bg-white/92 border-[#6c97d6] text-blue-700',
 };
 
 const DIM_BADGE_DARK: Record<DimensionAnchor['axis'], string> = {
-  x: 'bg-[#241b54]/95 border-[#ff6b85] text-[#ffadc0]',
-  y: 'bg-[#241b54]/95 border-[#34d399] text-[#6ee7b7]',
-  z: 'bg-[#241b54]/95 border-[#38bdf8] text-[#7dd3fc]',
-  d: 'bg-[#241b54]/95 border-[#38bdf8] text-[#7dd3fc]',
+  x: 'bg-[#1a2636]/92 border-[#df8290] text-rose-200',
+  y: 'bg-[#1a2636]/92 border-[#62b895] text-emerald-200',
+  z: 'bg-[#1a2636]/92 border-[#6c97d6] text-blue-200',
+  d: 'bg-[#1a2636]/92 border-[#6c97d6] text-blue-200',
 };
 
 // Pre-allocated math helpers (zero GC inside render loop)
@@ -257,6 +257,8 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       gridMat: THREE.MeshBasicMaterial;
       shadowPlane: THREE.Mesh;
       shadowMat: THREE.MeshBasicMaterial;
+      castShadowPlane: THREE.Mesh;
+      castShadowMat: THREE.ShadowMaterial;
       solidRoot: THREE.Group;
       orientGroup: THREE.Group;
       isSoftwareGl: boolean;
@@ -286,12 +288,13 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       }
 
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.94;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 0.98;
       renderer.setPixelRatio(
         isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2),
       );
-      renderer.shadowMap.enabled = false;
+      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.domElement.style.display = 'block';
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
@@ -304,16 +307,16 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       renderer.setSize(width, height, false);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#a9e0ff');
-      scene.fog = new THREE.Fog('#a9e0ff', 28, 66);
+      scene.background = new THREE.Color('#e1e7ef');
+      scene.fog = new THREE.Fog('#e1e7ef', 26, 76);
 
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTexture;
       pmremGenerator.dispose();
 
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 120);
-      camera.position.set(9.4, 6.6, 10.9);
+      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 180);
+      camera.position.set(13.7, 11.3, 16.0);
 
       // Full 360-degree OrbitControls (including underside)
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -323,37 +326,51 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       controls.enableZoom = true;
       controls.enablePan = true;
       controls.minDistance = 2.6;
-      controls.maxDistance = 36;
+      controls.maxDistance = 44;
       controls.minPolarAngle = 0;
       controls.maxPolarAngle = Math.PI;
       controls.target.set(0, 1.4, 0);
       controls.update();
 
-      // Balanced studio lighting covering top, sides, back, and underside without washing out colors
-      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xdbe2ea, 0.78);
+      // Balanced studio lighting with a high slightly-angled key light so shading and cast shadows align naturally
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.78);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
-      keyLight.position.set(8, 12, 9);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
+      keyLight.position.set(5, 16, 6);
+      keyLight.castShadow = !isSoftwareGl;
+      if (!isSoftwareGl) {
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.camera.near = 2;
+        keyLight.shadow.camera.far = 38;
+        const shadowExtent = 8.5;
+        keyLight.shadow.camera.left = -shadowExtent;
+        keyLight.shadow.camera.right = shadowExtent;
+        keyLight.shadow.camera.top = shadowExtent;
+        keyLight.shadow.camera.bottom = -shadowExtent;
+        keyLight.shadow.bias = -0.0005;
+        keyLight.shadow.normalBias = 0.025;
+        keyLight.shadow.radius = 4;
+      }
       scene.add(keyLight);
 
-      const backRimLight = new THREE.DirectionalLight(0xe0ecff, 0.75);
-      backRimLight.position.set(-9, 6, -9);
+      const backRimLight = new THREE.DirectionalLight(0xe6effc, 0.58);
+      backRimLight.position.set(-6, 7, -8);
       scene.add(backRimLight);
 
-      const bottomFillLight = new THREE.DirectionalLight(0xf1f5f9, 0.70);
-      bottomFillLight.position.set(-2, -10, 4);
+      const bottomFillLight = new THREE.DirectionalLight(0xf1f5f9, 0.56);
+      bottomFillLight.position.set(0, -12, 2);
       scene.add(bottomFillLight);
 
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
       const textures = createProceduralTextureSet(maxAnisotropy);
 
-      // Cheerful sunny-yellow circular stage mat
-      const groundTintGeo = new THREE.CircleGeometry(13, 64);
+      // Full-expanse ground plane fading smoothly into the horizon fog
+      const groundTintGeo = new THREE.PlaneGeometry(180, 180);
       const groundTintMat = new THREE.MeshBasicMaterial({
-        color: 0xfff0b3,
+        color: 0xd6dee8,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.45,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
@@ -362,21 +379,18 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       groundTintMesh.position.y = -0.004;
       scene.add(groundTintMesh);
 
-      const rimPts: THREE.Vector3[] = [];
-      for (let i = 0; i <= 64; i++) {
-        const a = (i / 64) * Math.PI * 2;
-        rimPts.push(new THREE.Vector3(Math.cos(a) * 13, -0.002, Math.sin(a) * 13));
-      }
+      const rimPts = [new THREE.Vector3(0, -100, 0), new THREE.Vector3(0, -100, 0)];
       const groundRimGeo = new THREE.BufferGeometry().setFromPoints(rimPts);
       const groundRimMat = new THREE.LineBasicMaterial({
-        color: 0xff8c1a,
+        color: 0x93c5fd,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0,
       });
       const groundRimLine = new THREE.Line(groundRimGeo, groundRimMat);
+      groundRimLine.visible = false;
       scene.add(groundRimLine);
 
-      const gridGeo = new THREE.CircleGeometry(13, 64);
+      const gridGeo = new THREE.PlaneGeometry(180, 180);
       const gridMat = new THREE.MeshBasicMaterial({
         map: textures.floorGrid,
         transparent: true,
@@ -392,12 +406,26 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       gridPlane.position.y = 0.0;
       scene.add(gridPlane);
 
-      // Soft contact shadow directly under solid (hidden in frame mode or when viewing from underneath)
+      // Real soft directional shadow matching keyLight angle and solid geometry
+      const castShadowGeo = new THREE.PlaneGeometry(24, 24);
+      const castShadowMat = new THREE.ShadowMaterial({
+        color: 0x1e293b,
+        opacity: 0.16,
+        depthWrite: false,
+        side: THREE.FrontSide,
+      });
+      const castShadowPlane = new THREE.Mesh(castShadowGeo, castShadowMat);
+      castShadowPlane.rotation.x = -Math.PI / 2;
+      castShadowPlane.position.y = 0.002;
+      castShadowPlane.receiveShadow = true;
+      scene.add(castShadowPlane);
+
+      // Subtle contact AO directly under solid to ground the silhouette cleanly
       const shadowGeo = new THREE.PlaneGeometry(1, 1);
       const shadowMat = new THREE.MeshBasicMaterial({
         map: textures.contactShadow,
         transparent: true,
-        opacity: 0.48,
+        opacity: 0.22,
         depthWrite: false,
         side: THREE.FrontSide,
         polygonOffset: true,
@@ -529,35 +557,40 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
 
           const floorVisible = showFloorRef.current;
           groundTintMesh.visible = floorVisible;
-          groundRimLine.visible = floorVisible;
+          groundRimLine.visible = false;
           gridPlane.visible = floorVisible;
 
           if (floorVisible) {
             if (isDark) {
-              groundTintMat.color.setHex(isOrient ? 0x6b3e1a : 0x2f2668);
-              groundRimMat.color.setHex(isOrient ? 0xfbbf24 : 0x22d3ee);
+              groundTintMat.color.setHex(isOrient ? 0x52422d : 0x26364b);
               gridMat.map = textures.floorGridDark;
             } else {
-              groundTintMat.color.setHex(isOrient ? 0xffd8a8 : 0xfff0b3);
-              groundRimMat.color.setHex(isOrient ? 0xff6b00 : 0xff922b);
+              groundTintMat.color.setHex(isOrient ? 0xf5e3c3 : 0xd6dee8);
               gridMat.map = textures.floorGrid;
             }
             groundTintMat.opacity = isOrient
-              ? 0.45 + belowFactor * 0.42
+              ? 0.26 + belowFactor * 0.34
               : isDark
-                ? 0.48 + belowFactor * 0.40
-                : 0.42 + belowFactor * 0.48;
-            groundRimMat.opacity = isOrient
-              ? 0.55 + belowFactor * 0.42
-              : 0.48 + belowFactor * 0.42;
-            gridMat.opacity = 0.34 + belowFactor * 0.62;
+                ? 0.20 + belowFactor * 0.28
+                : 0.16 + belowFactor * 0.28;
+            gridMat.opacity = 0.24 + belowFactor * 0.62;
           }
 
-          shadowPlane.visible =
+          const showAnyShadow =
             showShadowRef.current &&
             viewModeRef.current !== 'frame' &&
             camera.position.y > 0.03;
-          shadowMat.opacity = isDark ? 0.62 : 0.48;
+          castShadowPlane.visible = showAnyShadow && !isSoftwareGl;
+          castShadowMat.color.setHex(isDark ? 0x050911 : 0x1e293b);
+          castShadowMat.opacity = isDark ? 0.34 : 0.16;
+          shadowPlane.visible = showAnyShadow;
+          shadowMat.opacity = isSoftwareGl
+            ? isDark
+              ? 0.52
+              : 0.38
+            : isDark
+              ? 0.30
+              : 0.20;
 
           renderer.render(scene, camera);
 
@@ -636,7 +669,7 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
         const aspect = camera.aspect || 1;
         const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
         const limitingFov = Math.min(vFov, hFov);
-        return Math.max(7.6, (radius / Math.sin(limitingFov / 2)) * 1.92);
+        return Math.max(8.4, (radius / Math.sin(limitingFov / 2)) * 2.02);
       }
 
       // Raycasting helper targeting faces, edges, or vertices based on active paintTarget
@@ -880,6 +913,8 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
         gridMat,
         shadowPlane,
         shadowMat,
+        castShadowPlane,
+        castShadowMat,
         solidRoot,
         orientGroup,
         isSoftwareGl,
@@ -921,6 +956,8 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
         gridMat.dispose();
         shadowGeo.dispose();
         shadowMat.dispose();
+        castShadowGeo.dispose();
+        castShadowMat.dispose();
         envTexture.dispose();
         textures.dispose();
         renderer.dispose();
@@ -928,10 +965,12 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
           mount.removeChild(renderer.domElement);
         }
         apiRef.current = null;
+        hasInitialFitRef.current = false;
       };
     }, []);
 
     const prevSolidTypeRef = useRef<SolidType>(solidType);
+    const hasInitialFitRef = useRef<boolean>(false);
 
     // Rebuild geometry only when shape or dimensions change
     useEffect(() => {
@@ -969,6 +1008,15 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       hoveredFaceRef.current = null;
       const centerY = api.seatOrientGroup(api.orientGroup.quaternion);
       api.controls.target.y = centerY;
+
+      if (!hasInitialFitRef.current) {
+        hasInitialFitRef.current = true;
+        const dist = api.getFitDistance();
+        api.controls.target.set(0, centerY, 0);
+        api.camera.position.set(dist * 0.72, centerY + dist * 0.52, dist * 0.84);
+        api.controls.update();
+      }
+
       api.requestRender();
     }, [solidType, dims]);
 
@@ -977,7 +1025,7 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       const api = apiRef.current;
       if (!api) return;
 
-      const bgHex = darkMode ? '#1b1440' : '#a9e0ff';
+      const bgHex = darkMode ? '#182230' : '#e1e7ef';
       if (api.scene.background instanceof THREE.Color) {
         api.scene.background.set(bgHex);
       }
@@ -986,26 +1034,26 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
       }
 
       if (darkMode) {
-        api.hemiLight.color.setHex(0xb3a5ff);
-        api.hemiLight.groundColor.setHex(0x2e2366);
-        api.hemiLight.intensity = 0.80;
-        api.keyLight.color.setHex(0xfff4d6);
-        api.keyLight.intensity = 1.26;
-        api.backRimLight.color.setHex(0x7dd3fc);
-        api.backRimLight.intensity = 0.84;
-        api.bottomFillLight.color.setHex(0xa5b4fc);
-        api.bottomFillLight.intensity = 0.62;
-        api.renderer.toneMappingExposure = 0.94;
+        api.hemiLight.color.setHex(0x88a4c9);
+        api.hemiLight.groundColor.setHex(0x283546);
+        api.hemiLight.intensity = 0.70;
+        api.keyLight.color.setHex(0xf3ece0);
+        api.keyLight.intensity = 1.22;
+        api.backRimLight.color.setHex(0x9bc0f0);
+        api.backRimLight.intensity = 0.62;
+        api.bottomFillLight.color.setHex(0x95aac4);
+        api.bottomFillLight.intensity = 0.52;
+        api.renderer.toneMappingExposure = 0.92;
       } else {
         api.hemiLight.color.setHex(0xffffff);
-        api.hemiLight.groundColor.setHex(0xffefb3);
-        api.hemiLight.intensity = 0.86;
-        api.keyLight.color.setHex(0xfffaf0);
+        api.hemiLight.groundColor.setHex(0xcbd5e1);
+        api.hemiLight.intensity = 0.78;
+        api.keyLight.color.setHex(0xffffff);
         api.keyLight.intensity = 1.38;
-        api.backRimLight.color.setHex(0xd4f1ff);
-        api.backRimLight.intensity = 0.78;
-        api.bottomFillLight.color.setHex(0xfff5d6);
-        api.bottomFillLight.intensity = 0.72;
+        api.backRimLight.color.setHex(0xe6effc);
+        api.backRimLight.intensity = 0.58;
+        api.bottomFillLight.color.setHex(0xf1f5f9);
+        api.bottomFillLight.intensity = 0.56;
         api.renderer.toneMappingExposure = 0.98;
       }
 
@@ -1092,7 +1140,7 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
     return (
       <div
         className={`relative w-full h-full overflow-hidden touch-none select-none transition-colors duration-200 ${
-          darkMode ? 'bg-[#1b1440]' : 'bg-[#a9e0ff]'
+          darkMode ? 'bg-[#182230]' : 'bg-[#e1e7ef]'
         }`}
       >
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
@@ -1120,14 +1168,14 @@ export const SolidViewport = forwardRef<SolidViewportHandle, SolidViewportProps>
         {webglError && (
           <div
             className={`absolute inset-0 z-30 flex items-center justify-center p-6 ${
-              darkMode ? 'bg-[#1b1440]' : 'bg-[#a9e0ff]'
+              darkMode ? 'bg-[#182230]' : 'bg-[#e1e7ef]'
             }`}
           >
             <div
               className={`max-w-sm rounded-3xl border-2 p-6 text-center shadow-md ${
                 darkMode
-                  ? 'border-indigo-400/60 bg-[#241c52] text-slate-100'
-                  : 'border-sky-400 bg-white text-slate-800'
+                  ? 'border-slate-600 bg-[#1f2c3d] text-slate-100'
+                  : 'border-sky-200 bg-[#f8fafc] text-slate-800'
               }`}
             >
               <p className="text-base font-bold">{webglError}</p>

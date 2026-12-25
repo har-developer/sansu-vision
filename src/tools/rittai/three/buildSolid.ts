@@ -56,10 +56,10 @@ export interface BuiltSolidResult {
 }
 
 const AXIS_HEX = {
-  x: 0xff4d6d, // pop coral — はば / ていへん
-  y: 0x16b877, // pop emerald — たかさ
-  z: 0x2d8cff, // pop sky — おくゆき
-  d: 0x2d8cff, // pop sky — ちょっけい
+  x: 0xdf8290, // soft rose — はば / ていへん
+  y: 0x62b895, // soft mint — たかさ
+  z: 0x6c97d6, // soft sky — おくゆき
+  d: 0x6c97d6, // soft sky — ちょっけい
 };
 
 const _up = new THREE.Vector3(0, 1, 0);
@@ -207,11 +207,11 @@ function normalizeGeometryGroups(geo: THREE.BufferGeometry): number {
 function createFaceMaterial(hex: string, textures: ProceduralTextureSet): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(hex),
-    roughness: 0.58,
+    roughness: 0.48,
     metalness: 0.0,
-    envMapIntensity: 0.32,
+    envMapIntensity: 0.18,
     bumpMap: textures.matteBump,
-    bumpScale: 0.005,
+    bumpScale: 0.004,
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
@@ -221,9 +221,9 @@ function createFaceMaterial(hex: string, textures: ProceduralTextureSet): THREE.
 function createPartMaterial(hex: string): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: new THREE.Color(hex),
-    roughness: 0.38,
-    metalness: 0.02,
-    envMapIntensity: 0.38,
+    roughness: 0.32,
+    metalness: 0.0,
+    envMapIntensity: 0.22,
   });
 }
 
@@ -465,6 +465,7 @@ export function buildSolid(options: SolidBuildOptions): BuiltSolidResult {
     geometry,
     faceMaterials.length === 1 ? faceMaterials[0] : faceMaterials,
   );
+  solidMesh.castShadow = true;
   solidMesh.userData.isPaintableSolid = true;
   group.add(solidMesh);
 

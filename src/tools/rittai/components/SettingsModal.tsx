@@ -4,25 +4,21 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Globe,
   Lock,
-  Moon,
   RotateCcw,
   ShieldAlert,
   SlidersHorizontal,
-  Sun,
   Trash2,
   X,
 } from 'lucide-react';
 import {
   AppSettings,
   EdgeThickness,
-  Language,
   PaintColorOption,
   VertexSize,
   deriveBorderHex,
 } from '../types/solid';
-import { AppStrings, LANGUAGE_OPTIONS } from '../i18n/translations';
+import { AppStrings } from '../i18n/translations';
 import { ColorPickerPopover } from './ColorPickerPopover';
 
 interface SettingsModalProps {
@@ -45,6 +41,7 @@ interface ToggleRowProps {
   onLabel: string;
   offLabel: string;
   darkMode: boolean;
+  compactText?: boolean;
   icon?: React.ReactNode;
 }
 
@@ -55,6 +52,7 @@ function ToggleRow({
   onLabel,
   offLabel,
   darkMode,
+  compactText = false,
   icon,
 }: ToggleRowProps) {
   return (
@@ -68,7 +66,7 @@ function ToggleRow({
       <div className="flex items-center gap-2 min-w-0">
         {icon && <span className="shrink-0">{icon}</span>}
         <span
-          className={`text-sm font-extrabold truncate ${
+          className={`${compactText ? 'text-xs sm:text-[13px]' : 'text-sm'} font-extrabold leading-snug ${
             darkMode ? 'text-slate-100' : 'text-slate-800'
           }`}
         >
@@ -113,6 +111,7 @@ export function SettingsModal({
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const dark = settings.darkMode;
+  const isHiragana = settings.language === 'ja';
   const s = t.settings;
 
   useEffect(() => {
@@ -246,83 +245,7 @@ export function SettingsModal({
                   {s.easyTitle}
                 </div>
 
-                {/* Dark mode */}
-                <ToggleRow
-                  label={s.darkMode}
-                  checked={settings.darkMode}
-                  onToggle={() =>
-                    onUpdateSettings({ darkMode: !settings.darkMode })
-                  }
-                  onLabel={s.on}
-                  offLabel={s.off}
-                  darkMode={dark}
-                  icon={
-                    settings.darkMode ? (
-                      <Moon
-                        className="w-4 h-4 text-amber-300 stroke-[2.5]"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Sun
-                        className="w-4 h-4 text-amber-500 stroke-[2.5]"
-                        aria-hidden="true"
-                      />
-                    )
-                  }
-                />
-
-                {/* Language selector */}
-                <div
-                  className={`flex items-center justify-between gap-3 flex-wrap rounded-2xl px-3.5 py-2.5 border ${
-                    dark
-                      ? 'bg-[#253447] border-slate-600/80'
-                      : 'bg-white border-slate-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Globe
-                      className={`w-4 h-4 stroke-[2.5] ${
-                        dark ? 'text-sky-300' : 'text-sky-600'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="text-sm font-extrabold">{s.language}</span>
-                  </div>
-
-                  <div
-                    className={`inline-flex items-center rounded-xl p-0.5 gap-0.5 ${
-                      dark ? 'bg-[#192433]' : 'bg-slate-100'
-                    }`}
-                    role="radiogroup"
-                    aria-label={s.language}
-                  >
-                    {LANGUAGE_OPTIONS.map((opt) => {
-                      const active = settings.language === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() =>
-                            onUpdateSettings({ language: opt.id as Language })
-                          }
-                          className={`px-2.5 py-1 text-xs font-extrabold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                            active
-                              ? 'bg-[#3b6fd4] text-white shadow-xs'
-                              : dark
-                                ? 'text-slate-300 hover:bg-slate-700'
-                                : 'text-slate-600 hover:bg-slate-200'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Simple display toggles */}
+                {/* Simple 3D display toggles (dark mode & language live in Home Settings) */}
                 <ToggleRow
                   label={s.showDimensions}
                   checked={settings.showDimensionLines}
@@ -334,6 +257,7 @@ export function SettingsModal({
                   onLabel={s.on}
                   offLabel={s.off}
                   darkMode={dark}
+                  compactText={isHiragana}
                 />
 
                 <ToggleRow
@@ -345,6 +269,7 @@ export function SettingsModal({
                   onLabel={s.on}
                   offLabel={s.off}
                   darkMode={dark}
+                  compactText={isHiragana}
                 />
 
                 <ToggleRow
@@ -356,7 +281,22 @@ export function SettingsModal({
                   onLabel={s.on}
                   offLabel={s.off}
                   darkMode={dark}
+                  compactText={isHiragana}
                 />
+
+                <p
+                  className={`text-[11px] font-bold leading-relaxed px-1 pt-0.5 ${
+                    dark ? 'text-slate-400' : 'text-slate-500'
+                  }`}
+                >
+                  {settings.language === 'en'
+                    ? 'Dark mode, language, and account settings are in Home Settings.'
+                    : settings.language === 'zh'
+                      ? '深色模式、语言和账号设置请在首页“设置”中修改。'
+                      : settings.jaScriptMode === 'hiragana'
+                        ? 'ダークモードや ことば・アカウントは ホームの「せってい」で かえられます。'
+                        : 'ダークモードや言語・アカウントはホームの「設定」で変更できます。'}
+                </p>
               </div>
 
               {/* Advanced settings entry with parent/teacher notice */}
@@ -375,7 +315,7 @@ export function SettingsModal({
                     aria-hidden="true"
                   />
                   <p
-                    className={`text-xs font-extrabold leading-relaxed ${
+                    className={`${isHiragana ? 'text-[11px]' : 'text-xs'} font-extrabold leading-relaxed ${
                       dark ? 'text-amber-200' : 'text-amber-900'
                     }`}
                   >
@@ -386,7 +326,9 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setView('advanced')}
-                  className={`pop-press w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold border-b-[3px] cursor-pointer ${
+                  className={`pop-press w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-2.5 ${
+                    isHiragana ? 'text-xs sm:text-[13px]' : 'text-sm'
+                  } font-extrabold border-b-[3px] cursor-pointer ${
                     dark
                       ? 'bg-[#d98a2b] border-[#9e6118] text-white'
                       : 'bg-[#f0b454] border-[#c48829] text-[#4c2e05]'

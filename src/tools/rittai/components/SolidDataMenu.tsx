@@ -216,12 +216,12 @@ export function SolidDataMenu({
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          className={`pop-press inline-flex items-center gap-1.5 px-3.5 h-11 text-xs sm:text-sm font-extrabold rounded-2xl border-2 border-b-[3px] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${
+          className={`pop-press inline-flex items-center gap-1.5 px-3.5 h-11 text-xs sm:text-sm font-extrabold rounded-2xl border-b-[3px] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${
             menuOpen
-              ? 'bg-[#0ea5e9] border-[#0369a1] text-white'
+              ? 'bg-[#2a73d9] border-[#1d529e] text-white'
               : dark
-                ? 'bg-[#241c52] border-[#38bdf8] text-cyan-200 hover:bg-[#332770]'
-                : 'bg-[#e0f2fe] border-[#38bdf8] text-[#0369a1] hover:bg-[#bae6fd]'
+                ? 'bg-[#1f2c3d] border-sky-400/50 text-sky-200 hover:bg-[#2a3b52]'
+                : 'bg-[#f5f8fc] border-sky-300 text-sky-800 hover:bg-sky-50'
           }`}
         >
           <FolderOpen className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
@@ -239,8 +239,8 @@ export function SolidDataMenu({
             role="menu"
             className={`absolute right-0 mt-2 w-48 rounded-2xl border-2 p-1.5 shadow-lg z-40 flex flex-col gap-1 ${
               dark
-                ? 'bg-[#241c52] border-[#818cf8] text-slate-100'
-                : 'bg-white border-[#38bdf8] text-slate-800'
+                ? 'bg-[#1f2c3d] border-slate-600 text-slate-100'
+                : 'bg-white border-slate-200 text-slate-800'
             }`}
           >
             <button
