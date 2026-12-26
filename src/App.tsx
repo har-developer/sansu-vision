@@ -7,16 +7,16 @@ import { FirstVisitLanguageModal } from './components/FirstVisitLanguageModal';
 import { FirstVisitLoginModal } from './components/FirstVisitLoginModal';
 import { LoadingOverlay } from './components/LoadingOverlay';
 import { TOOL_REGISTRY, getToolById } from './tools/registry';
-import { useRittaiStore } from './tools/rittai/hooks/useRittaiStore';
-import { RittaiApp } from './tools/rittai/RittaiApp';
-import type { AppSettings } from './tools/rittai/types/solid';
+import { useRittaiStore } from './tools/solids/hooks/useRittaiStore';
+import { RittaiApp } from './tools/solids/RittaiApp';
+import type { AppSettings } from './tools/solids/types/solid';
 import {
   type JaScriptMode,
   type SupportedLanguage,
   markLanguageConfirmed,
   readLanguageConfirmed,
   saveHomeLanguagePreference,
-} from './utils/homeLanguageStorage';
+} from './utils/languageStorage';
 
 type FirstVisitStep = 'none' | 'language' | 'login';
 

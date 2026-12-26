@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Check, Globe } from 'lucide-react';
-import type { JaScriptMode, SupportedLanguage } from '../utils/homeLanguageStorage';
+import type { JaScriptMode, SupportedLanguage } from '../utils/languageStorage';
 
 interface FirstVisitLanguageModalProps {
   open: boolean;

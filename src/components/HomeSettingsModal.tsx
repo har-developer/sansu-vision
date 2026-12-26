@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { GoogleMark } from './GoogleMark';
-import type { JaScriptMode, SupportedLanguage } from '../utils/homeLanguageStorage';
+import type { JaScriptMode, SupportedLanguage } from '../utils/languageStorage';
 
 interface HomeSettingsModalProps {
   open: boolean;

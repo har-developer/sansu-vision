@@ -1,5 +1,5 @@
 import React from 'react';
-import type { JaScriptMode, SupportedLanguage } from '../utils/homeLanguageStorage';
+import type { JaScriptMode, SupportedLanguage } from '../utils/languageStorage';
 
 interface LoadingOverlayProps {
   open: boolean;

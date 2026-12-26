@@ -1,5 +1,5 @@
 import type { ToolDefinition } from '../types/tool';
-import { rittaiTool } from './rittai';
+import { rittaiTool } from './solids';
 
 /**
  * Add new tools here after creating a folder under src/tools/<tool-name>/

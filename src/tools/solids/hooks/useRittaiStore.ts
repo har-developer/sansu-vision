@@ -12,7 +12,7 @@ import {
   UnitType,
   createEmptyAllSolidColors,
 } from '../types/solid';
-import { readHomeLanguagePreference } from '../../../utils/homeLanguageStorage';
+import { readHomeLanguagePreference } from '../../../utils/languageStorage';
 
 function cloneDefaultPalette(): PaintColorOption[] {
   return PAINT_COLORS.map((c) => ({ ...c }));
