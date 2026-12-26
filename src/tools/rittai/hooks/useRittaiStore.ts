@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppUser } from '../../../types/tool';
 import {
   AllSolidColors,
   AppSettings,
@@ -53,7 +53,7 @@ export interface RittaiStore {
   hasPendingCloudSave: () => boolean;
 }
 
-export function useRittaiStore(_user: User | null, _authReady: boolean): RittaiStore {
+export function useRittaiStore(_user: AppUser | null, _authReady: boolean): RittaiStore {
   const [solidType, setSolidType] = useState<SolidType>('box');
   const [unit, setUnit] = useState<UnitType>('cm');
   const [dims, setDims] = useState<SolidDimensions>(() => ({

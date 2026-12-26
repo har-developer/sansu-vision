@@ -1,12 +1,18 @@
 import type { ComponentType } from 'react';
-import type { User } from 'firebase/auth';
+
+export interface AppUser {
+  id: string;
+  displayName?: string | null;
+  email?: string | null;
+  photoURL?: string | null;
+}
 
 export interface ToolRuntimeProps {
   /** Called when the user finishes using the tool and wants to return Home. */
   onExitToHome: () => void;
   /** Currently authenticated user, or null for guest mode. */
-  user: User | null;
-  /** True once Firebase Auth initial session resolution completes. */
+  user: AppUser | null;
+  /** True once initial authentication session resolution completes. */
   authReady: boolean;
   /** Shared dark mode state controlled by the site or tool settings. */
   darkMode: boolean;

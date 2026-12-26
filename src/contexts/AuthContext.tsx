@@ -3,10 +3,10 @@ import React, {
   useCallback,
   useContext,
 } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppUser } from '../types/tool';
 
 interface AuthContextValue {
-  user: User | null;
+  user: AppUser | null;
   authReady: boolean;
   authBusy: boolean;
   authError: string | null;
